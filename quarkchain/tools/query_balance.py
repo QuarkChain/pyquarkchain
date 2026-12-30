@@ -107,7 +107,7 @@ def print_all_shard_balances(env, rb, args):
             state = shard.state
             state.init_from_root_block(rb)
             total += sum(state.get_balances(args.recipient).values())
-        print("\nTotal balance of recipient %d: %d" % (args.recipient, total))
+        print("\nTotal balance of recipient %s: %d" % (args.recipient, total))
 
     else:
         balance_list = []
@@ -147,7 +147,7 @@ def print_recipient_balance(env, rb, args):
     pprint(balance)
 
 
-def print_balance_by_block_height(env, rb, minor_block_height):
+def print_balance_by_block_height(env, rb, minor_block_height, args):
     for full_shard_id in env.quark_chain_config.shards:
         balance, height, accounts = print_shard_balance(env, rb, full_shard_id, args)
         if height == minor_block_height:
@@ -180,7 +180,7 @@ def main():
     elif args.full_shard_id:
         print_shard_balance(env, rb, args.full_shard_id, args)
     elif args.minor_block_height:
-        print_balance_by_block_height(env, rb, args.minor_block_height)
+        print_balance_by_block_height(env, rb, args.minor_block_height, args)
 
 
 if __name__ == "__main__":
