@@ -27,7 +27,7 @@ class Fetcher(object):
         res = self.cli.call("getRootBlockByHeight", hex(root_block_height))
         if not res:
             raise RuntimeError(
-                "Failed to query root block at height" % root_block_height
+                "Failed to query root block at height %d" % root_block_height
             )
         return res
 
@@ -43,8 +43,10 @@ class Fetcher(object):
 
         # Loop until all shards' latest IDs have been fetched. Should be done at the very first time.
         while len(self.shard_to_latest_id) < TOTAL_SHARD:
-            rb = self._get_root_block(root_block_height - 1)
-            for mh in rb["minorBlockHeaders"]:
+            root_block_height -= 1
+            rb = self._get_root_block(root_block_height)
+            # Newest first, so that the latest block of each shard is the one kept.
+            for mh in reversed(rb["minorBlockHeaders"]):
                 key = mh["chainId"] + mh["shardId"]
                 if key not in self.shard_to_latest_id:
                     self.shard_to_latest_id[key] = mh["id"]
